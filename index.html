@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>COOP | 遠見成就價值</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React & Babel for Browser execution -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+        body { font-family: 'Noto Sans TC', sans-serif; scroll-behavior: smooth; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        @keyframes fadeInBlur {
+            0% { opacity: 0; filter: blur(10px); transform: translateY(10px); }
+            100% { opacity: 1; filter: blur(0); transform: translateY(0); }
+        }
+        .hero-animate {
+            animation: fadeInBlur 1.5s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-white text-slate-900 selection:bg-blue-100">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        
+        const App = () => {
+            const [scrolled, setScrolled] = useState(false);
+            const [currentPage, setCurrentPage] = useState('home');
+            const [isSubmitting, setIsSubmitting] = useState(false);
+            const [isSubmitted, setIsSubmitted] = useState(false);
+            const [errorStatus, setErrorStatus] = useState(null);
+            const [formData, setFormData] = useState({ name: '', email: '', requirement: '' });
+
+            useEffect(() => {
+                const handleScroll = () => setScrolled(window.scrollY > 50);
+                window.addEventListener('scroll', handleScroll);
+                lucide.createIcons();
+                return () => window.removeEventListener('scroll', handleScroll);
+            }, []);
+
+            useEffect(() => { lucide.createIcons(); }, [currentPage, isSubmitted]);
+
+            const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+            const scrollToSection = (id) => {
+                const element = document.getElementById(id);
+                if (element) element.scrollIntoView({ behavior: 'smooth' });
+            };
+
+            const handleFormSubmit = async (e) => {
+                e.preventDefault();
+                setIsSubmitting(true);
+                setErrorStatus(null);
+                try {
+                    const response = await fetch("https://formspree.io/f/mkoozgzk", {
+                        method: "POST",
+                        body: JSON.stringify({
+                            "姓名/職稱": formData.name,
+                            "公司電子郵件": formData.email,
+                            "合作需求": formData.requirement
+                        }),
+                        headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' }
+                    });
+                    if (response.ok) {
+                        setIsSubmitting(false);
+                        setIsSubmitted(true);
+                        setFormData({ name: '', email: '', requirement: '' });
+                    } else { throw new Error("發送失敗"); }
+                } catch (error) {
+                    setIsSubmitting(false);
+                    setErrorStatus("抱歉，目前暫時無法傳輸您的數據，請稍後再試或直接發送郵件至 ir@coop-china.com");
+                }
+            };
+
+            const HomePage = () => (
+                <div className="animate-in fade-in duration-700 text-left">
+                    <section className="relative h-screen flex items-center justify-center overflow-hidden bg-slate-900 text-center">
+                        <div className="absolute inset-0 z-0 opacity-40">
+                            <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&q=80&w=2000" class="w-full h-full object-cover scale-105" alt="背景" />
+                        </div>
+                        <div className="absolute inset-0 bg-gradient-to-b from-slate-900/40 via-slate-900/70 to-slate-900 z-10"></div>
+                        <div className="relative z-20 max-w-5xl mx-auto px-6 text-center text-white">
+                            <h1 className="text-5xl md:text-7xl font-black mb-8 leading-tight tracking-tighter hero-animate">
+                                鏈結頂尖技術 <br /> 
+                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-400">成就卓越價值</span>
+                            </h1>
+                            <p className="text-xl md:text-2xl text-slate-300 mb-12 max-w-3xl mx-auto font-medium opacity-80 leading-relaxed hero-animate">
+                                我們不只鏈結資本與資產，<br />
+                                更是為每一項改變世界的技術夢想，尋找最佳的商業歸宿。
+                            </p>
+                            <div className="flex flex-col sm:flex-row gap-4 justify-center hero-animate" style={{ animationDelay: '0.6s' }}>
+                                <button onClick={() => scrollToSection('contact')} className="bg-blue-600 text-white px-10 py-5 rounded-2xl font-black text-lg hover:bg-blue-700 transition-all flex items-center justify-center gap-2 shadow-2xl shadow-blue-500/30">洽談合作計劃 <i data-lucide="arrow-right" class="w-5 h-5"></i></button>
+                                <button onClick={() => scrollToSection('solutions')} className="bg-white/10 backdrop-blur-md border border-white/20 text-white px-10 py-5 rounded-2xl font-black text-lg hover:bg-white/20 transition-all">服務方案</button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="about" className="py-24 bg-white border-b border-slate-50">
+                        <div className="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-20 items-center text-left">
+                            <div>
+                                <h2 className="text-xs font-black text-blue-600 uppercase tracking-[0.3em] mb-4">Who We Are</h2>
+                                <h3 className="text-4xl font-black mb-8 leading-tight text-slate-900">不僅是投資者 <br /> 更是「技術與資本」的翻譯官</h3>
+                                <p className="text-slate-600 text-lg leading-relaxed font-medium">我們觀察到一個巨大的市場缺口，許多企業擁有雄厚的資金，卻苦於看不懂複雜的前沿技術；而許多頂尖技術團隊擁有核心壁壘，卻因經營不善面臨資金問題。</p>
+                                <p className="text-slate-600 text-lg leading-relaxed font-medium mt-4">我們的存在，就是為了填補這個缺口。我們負責搜尋、審計、並發起收購，讓我們的合作夥伴能夠以「大出資、小比例管理」的形式，低成本、高效率地持有技術資產。</p>
+                            </div>
+                            <div className="grid grid-cols-2 gap-6">
+                                <div className="bg-slate-50 p-8 rounded-[2.5rem] border border-slate-100 hover:shadow-xl transition-all">
+                                    <div className="text-blue-600 mb-6"><i data-lucide="target" class="w-10 h-10"></i></div>
+                                    <h4 className="font-black text-xl mb-2 text-slate-900">精準篩選</h4>
+                                    <p className="text-slate-400 text-sm font-bold">全球範圍掃描具備高度收購潛力的技術標的。</p>
+                                </div>
+                                <div className="bg-blue-600 p-8 rounded-[2.5rem] text-white shadow-xl">
+                                    <div className="text-blue-200 mb-6"><i data-lucide="shield-check" class="w-10 h-10"></i></div>
+                                    <h4 className="font-black text-xl mb-2 text-white">零運營負擔</h4>
+                                    <p className="text-blue-100 text-sm font-bold">出資方無需建立龐大的研發或營運管理團隊。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="capabilities" className="py-24 bg-white overflow-hidden text-left">
+                        <div className="max-w-7xl mx-auto px-6 text-center mb-20">
+                            <h2 className="text-xs font-black text-blue-600 uppercase tracking-[0.3em] mb-4">Our Capabilities</h2>
+                            <h3 className="text-4xl font-black text-slate-900 mb-6">為什麼選擇 COOP 實現您的願景？</h3>
+                            <p className="text-slate-500 font-medium max-w-2xl mx-auto">我們擁有的不只是網絡，更是將技術轉化為資產價值的系統性能力。</p>
+                        </div>
+                        <div className="max-w-7xl mx-auto px-6 space-y-16">
+                            <div className="grid md:grid-cols-2 gap-12 items-center">
+                                <div className="order-2 md:order-1">
+                                    <div className="flex items-center gap-4 mb-6 text-slate-900">
+                                        <div className="bg-blue-600 text-white w-12 h-12 rounded-2xl flex items-center justify-center font-black">01</div>
+                                        <h4 className="text-2xl font-black uppercase">標的探勘與深度技術審計</h4>
+                                    </div>
+                                    <p className="text-slate-600 font-medium leading-relaxed">我們深入實驗室底層審核標的的「真實護城河」。不僅看專利數量，更看技術在未來 5-10 年的不可替代性。</p>
+                                </div>
+                                <div className="order-1 md:order-2 rounded-[3rem] overflow-hidden shadow-2xl h-80"><img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&q=80&w=1200" className="w-full h-full object-cover" /></div>
+                            </div>
+                            <div className="grid md:grid-cols-2 gap-12 items-center">
+                                <div className="rounded-[3rem] overflow-hidden shadow-2xl h-80"><img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&q=80&w=1200" className="w-full h-full object-cover" /></div>
+                                <div>
+                                    <div className="flex items-center gap-4 mb-6 text-slate-900">
+                                        <div className="bg-blue-600 text-white w-12 h-12 rounded-2xl flex items-center justify-center font-black">02</div>
+                                        <h4 className="text-2xl font-black uppercase">技術資產包裝與價值重塑</h4>
+                                    </div>
+                                    <p className="text-slate-600 font-medium leading-relaxed">許多具備潛力的標的因缺乏商業敘事而價值被低估。我們負責將深奧的技術轉化為具備「商業確定性」的資產包。透過定義多元應用場景，為標的重塑價值空間。</p>
+                                </div>
+                            </div>
+                            <div className="grid md:grid-cols-2 gap-12 items-center">
+                                <div>
+                                    <div className="flex items-center gap-4 mb-6 text-slate-900">
+                                        <div className="bg-blue-600 text-white w-12 h-12 rounded-2xl flex items-center justify-center font-black">03</div>
+                                        <h4 className="text-2xl font-black uppercase">戰略合資架構與長期資產監管</h4>
+                                    </div>
+                                    <p className="text-slate-600 font-medium leading-relaxed">我們主導嚴謹的 JV 合資框架設定與技術里程碑監控。透過 SPV 隔離以及對研發進度的督導，為出資方建立了一套安全的資產防火牆。</p>
+                                </div>
+                                <div className="rounded-[3rem] overflow-hidden shadow-2xl h-80"><img src="https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&q=80&w=1200" className="w-full h-full object-cover" /></div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="solutions" className="py-24 bg-slate-50 text-left">
+                        <div className="max-w-7xl mx-auto px-6">
+                            <div className="flex flex-col md:flex-row md:items-end justify-between mb-20 gap-8">
+                                <div className="max-w-2xl">
+                                    <h2 className="text-xs font-black text-blue-600 uppercase tracking-[0.3em] mb-4">What We Do For You</h2>
+                                    <h3 className="text-4xl font-black leading-tight text-slate-900 text-left">從專利到收益，<br />實現您最具前瞻性的商業野心</h3>
+                                </div>
+                                <p className="text-slate-500 font-medium max-w-sm">我們理解每一位合作夥伴都有明確的商業目標。COOP 提供的不只是資本對接，更是確保目標達成的專業體系。</p>
+                            </div>
+                            
+                            <div className="grid md:grid-cols-2 gap-6">
+                                <div className="bg-blue-600 p-10 rounded-[3rem] text-white shadow-xl md:col-span-2 relative overflow-hidden group hover:scale-[1.005] transition-all mb-4">
+                                    <i data-lucide="award" class="absolute -right-8 -bottom-8 w-64 h-64 text-white/10 rotate-12"></i>
+                                    <div className="relative z-10">
+                                        <h4 className="text-2xl font-black mb-4 uppercase tracking-tighter">商業策略建議</h4>
+                                        <p className="text-blue-50 text-sm leading-relaxed mb-4 font-medium max-w-3xl">我們以結果為導向。無論您的目標是跨代競爭優勢、還是建立能源主權，我們都根據您的最終目標反推執行路徑，為您制定精準的戰略建議，確保商業抱負轉化為可見的實績。</p>
+                                    </div>
+                                </div>
+                                <div className="bg-white p-10 rounded-[3rem] border border-slate-100 hover:shadow-2xl transition-all group">
+                                    <h4 className="text-xl font-black mb-4 text-slate-900">核心競爭力</h4>
+                                    <p className="text-slate-500 text-sm leading-relaxed font-medium">我們會在全球範圍內搜羅硬核技術為您鎖定核心專利，建立絕對的市場競爭優勢。</p>
+                                </div>
+                                <div className="bg-white p-10 rounded-[3rem] border border-slate-100 hover:shadow-2xl transition-all group">
+                                    <h4 className="text-xl font-black mb-4 text-slate-900">企業策略與行銷</h4>
+                                    <p className="text-slate-500 text-sm leading-relaxed font-medium">協助買方為收購標的注入全新的市場生命力。透過戰略重塑與全球行銷佈局，我們不只提升資產能見度，更為技術創造難以被取代的溢價空間。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="cases" className="py-24 bg-white text-left">
+                        <div className="max-w-7xl mx-auto px-6 text-center mb-20 text-slate-900">
+                            <h2 className="text-xs font-black text-blue-600 uppercase tracking-[0.3em] mb-4">Case Studies</h2>
+                            <h3 className="text-4xl font-black text-slate-900">從策略到落地：我們的成功印記</h3>
+                        </div>
+                        <div className="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-10">
+                            <div className="bg-slate-50 rounded-[3rem] border border-slate-100 hover:shadow-xl transition-all p-12">
+                                <div className="flex items-center gap-3 mb-6">
+                                    <span className="bg-blue-600 text-white px-3 py-1 rounded-lg text-[10px] font-black uppercase">能源基礎設施案例</span>
+                                    <span className="text-slate-400 text-[10px] font-bold uppercase tracking-widest">Project V / EV Logistics</span>
+                                </div>
+                                <h4 className="text-3xl font-black mb-6 text-slate-900">Project V：重塑物流車隊的能源主權</h4>
+                                <div className="space-y-6 text-slate-600 leading-relaxed font-medium">
+                                    <p>此專案致力於解決商用物流電氣化痛點。其核心技術在於透過「電池儲能系統」、「高功率直流充電樁」以及「價格優化軟體」建立高效充電樞紐。</p>
+                                    <div className="bg-white/60 p-6 rounded-2xl border border-blue-100">
+                                        <h5 className="text-blue-600 font-black text-sm mb-2">COOP 深度價值體現：</h5>
+                                        <ul className="text-xs space-y-2 list-disc pl-4 text-slate-500">
+                                            <li><strong>資本槓桿優化：</strong>協助出資方以輕資產模式啟動跨國部署。</li>
+                                            <li><strong>資產價值重塑：</strong>將營運轉化為涵蓋電力基礎設施、電力交易以及電網靈活性服務的平台。</li>
+                                            <li><strong>風險管理：</strong>嚴格的技術審核，設定嚴格的安全邊際，保證資產安全。</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="bg-slate-50 rounded-[3rem] border border-slate-100 hover:shadow-xl transition-all p-12">
+                                <div className="flex items-center gap-3 mb-6">
+                                    <span className="bg-indigo-600 text-white px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest">技術擴張案例</span>
+                                    <span className="text-slate-400 text-[10px] font-bold uppercase tracking-widest">Project G / Robotics AI</span>
+                                </div>
+                                <h4 className="text-3xl font-black mb-6 text-slate-900">Project G：硬核物流技術的全球溢價</h4>
+                                <div className="space-y-6 text-slate-600 leading-relaxed font-medium">
+                                    <p>作為智慧倉儲物流的領航標的，該項目擁有核心的「多維穿梭車」專利技術。在面臨全球市場擴張挑戰時，我們鎖定了其技術在亞太與中東市場的戰略管線價值。</p>
+                                    <div className="bg-white/60 p-6 rounded-2xl border border-indigo-100">
+                                        <h5 className="text-indigo-600 font-black text-sm mb-2 text-indigo-600">COOP 深度價值體現：</h5>
+                                        <ul className="text-xs space-y-2 list-disc pl-4 text-slate-500">
+                                            <li><strong>精準盡調：</strong>嚴格審計技術專利壁壘，確保收購標的具備全球競爭優勢。</li>
+                                            <li><strong>預見性營銷：</strong>提前對接下游零售與電商巨頭，鎖定收購後的訂單流。</li>
+                                            <li><strong>風險管理：</strong>深度評估跨國市場風險，制定技術路徑備案，確保核心價值。</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="sectors" className="py-24 bg-slate-50 text-left">
+                        <div className="max-w-7xl mx-auto px-6">
+                            <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-8 text-slate-900">
+                                <div className="max-w-xl">
+                                    <h2 className="text-xs font-black text-blue-600 uppercase tracking-[0.3em] mb-4">Sectors Focus</h2>
+                                    <h3 className="text-4xl font-black leading-tight">驅動未來的硬核技術矩陣</h3>
+                                </div>
+                                <button onClick={() => { setCurrentPage('sectors'); scrollToTop(); }} className="text-blue-600 font-black flex items-center gap-2 hover:gap-4 transition-all">
+                                    查看技術實證與來源數據 <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                                </button>
+                            </div>
+                            <div className="grid md:grid-cols-3 gap-6">
+                                {[
+                                    { icon: "layers", name: "新能源與儲能", tags: ["鈣鈦礦光伏", "全固態電池"] },
+                                    { icon: "wind", name: "氫能物流與航空", tags: ["模組化氫膠囊", "支線航空動力"] },
+                                    { icon: "factory", name: "先進製造", tags: ["卷對卷 (R2R)"] }
+                                ].map((s, i) => (
+                                    <div key={i} className="bg-white p-8 rounded-[2.5rem] border border-slate-100 hover:border-blue-600 transition-all flex flex-col items-start">
+                                        <div className="text-blue-600 mb-6"><i data-lucide={s.icon} class="w-8 h-8"></i></div>
+                                        <h4 className="text-xl font-black mb-4">{s.name}</h4>
+                                        <div className="flex flex-wrap gap-2 text-slate-400">
+                                            {s.tags.map((t, ti) => (
+                                                <span key={ti} className="text-[10px] font-black uppercase tracking-widest bg-slate-50 px-2 py-1 rounded-md">{t}</span>
+                                            ))}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            );
+
+            const SectorsPage = () => (
+                <div className="animate-in slide-in-from-right duration-700 pb-24 text-left">
+                    <section className="bg-slate-900 pt-32 pb-20 text-white">
+                        <div className="max-w-7xl mx-auto px-6">
+                            <button onClick={() => { setCurrentPage('home'); scrollToTop(); }} className="flex items-center gap-2 text-blue-400 font-bold mb-8 hover:text-blue-300 transition-colors uppercase tracking-widest text-xs">
+                                <i data-lucide="arrow-left" class="w-4 h-4"></i> 回到首頁
+                            </button>
+                            <h1 className="text-4xl md:text-6xl font-black mb-6 leading-tight uppercase">全球前沿硬核技術矩陣</h1>
+                        </div>
+                    </section>
+
+                    <section className="py-20 bg-white text-left text-slate-900">
+                        <div className="max-w-7xl mx-auto px-6 space-y-32">
+                            {/* 1. 鈣鈦礦 */}
+                            <div className="grid md:grid-cols-12 gap-12 border-b border-slate-50 pb-20">
+                                <div className="md:col-span-8">
+                                    <div className="flex items-center gap-3 mb-6"><div className="h-10 w-2 bg-blue-600 rounded-full"></div><h2 className="text-3xl font-black uppercase">新能源：鈣鈦礦太陽能 (Perovskite PV)</h2></div>
+                                    <p className="text-slate-600 text-lg leading-relaxed mb-8 font-medium">鈣鈦礦疊層電池正處於工業化轉型的關鍵期。根據 2025 年 NREL 最新紀錄，其實驗室效率已突破 34%, 遠超單晶矽理論極限。這將徹底改寫全球能源獲取成本。</p>
+                                    <div className="bg-slate-50 p-6 rounded-2xl inline-flex flex-col gap-2">
+                                        <h5 className="font-black text-blue-600 text-xs uppercase mb-1 tracking-widest">數據來源</h5>
+                                        <a href="https://www.nrel.gov/pv/cell-efficiency" target="_blank" className="text-[10px] font-bold text-slate-900 underline hover:text-blue-600 flex items-center gap-1">NREL 全球光伏效率圖表 <i data-lucide="external-link" class="w-3 h-3"></i></a>
+                                    </div>
+                                </div>
+                                <div className="md:col-span-4 bg-blue-600 p-10 rounded-[3rem] text-white flex flex-col justify-center">
+                                    <h4 className="font-black text-xl mb-4 uppercase">併購價值核心</h4>
+                                    <ul className="space-y-4 text-sm font-bold">
+                                        <li>• 超過 30% 的疊層效率商業化潛力</li>
+                                        <li>• 柔性組件開啟「全場景發電」市場</li>
+                                        <li>• 具備大面積穩定成膜技術團隊</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            {/* 2. 固態電池 */}
+                            <div className="grid md:grid-cols-12 gap-12 border-b border-slate-50 pb-20">
+                                <div className="md:col-span-8">
+                                    <div className="flex items-center gap-3 mb-6"><div className="h-10 w-2 bg-blue-600 rounded-full"></div><h2 className="text-3xl font-black uppercase">儲能革命：全固態電池 (Solid-State)</h2></div>
+                                    <p className="text-slate-600 text-lg leading-relaxed mb-8 font-medium">捨棄易燃電解質，固態電池是交通電氣化的「最終解答」。權威數據顯示其能量密度可達 500 Wh/kg，是現有技術的 2 倍，且徹底解決安全性痛點。</p>
+                                    <div className="bg-slate-50 p-6 rounded-2xl inline-flex flex-col gap-2">
+                                        <h5 className="font-black text-blue-600 text-xs uppercase mb-1 tracking-widest">數據來源</h5>
+                                        <a href="https://www.quantumscape.com/technology/" target="_blank" className="text-[10px] font-bold text-slate-900 underline hover:text-blue-600 flex items-center gap-1">QuantumScape 技術白皮書 <i data-lucide="external-link" class="w-3 h-3"></i></a>
+                                    </div>
+                                </div>
+                                <div className="md:col-span-4 bg-slate-900 p-10 rounded-[3rem] text-white flex flex-col justify-center">
+                                    <h4 className="font-black text-xl mb-4 uppercase">併購價值核心</h4>
+                                    <ul className="space-y-4 text-sm font-bold text-white">
+                                        <li>• 極速快充（15分鐘內至 80%）</li>
+                                        <li>• 本質安全架構，無熱失控風險</li>
+                                        <li>• 擁有固-固界面處理技術之專利標的</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            {/* 3. 卷對卷製造 */}
+                            <div className="grid md:grid-cols-12 gap-12 border-b border-slate-50 pb-20">
+                                <div className="md:col-span-8">
+                                    <div className="flex items-center gap-3 mb-6 text-slate-900">
+                                        <div className="h-10 w-2 bg-blue-600 rounded-full"></div><h2 className="text-3xl font-black uppercase">先進製造：卷對卷 (Roll-to-Roll) 生產母機</h2>
+                                    </div>
+                                    <p className="text-slate-600 text-lg leading-relaxed mb-8 font-medium">R2R 是實現上述所有新材料規模化、平民化的共同技術底層。像印刷報紙一樣生產電池與顯示器，是工業 4.0 的核心皇冠。</p>
+                                    <div className="bg-slate-50 p-6 rounded-2xl inline-flex flex-col gap-2">
+                                        <h5 className="font-black text-blue-600 text-xs uppercase mb-1 tracking-widest">數據來源</h5>
+                                        <div className="flex flex-col gap-2">
+                                            <a href="https://www.vttresearch.com/en/ourservices/printed-electronics" target="_blank" className="text-[10px] font-bold text-slate-900 underline hover:text-blue-600 flex items-center gap-1">VTT 印刷電子與 R2R 工藝 <i data-lucide="external-link" class="w-3 h-3"></i></a>
+                                            <a href="https://www.aimcal.org/" target="_blank" className="text-[10px] font-bold text-slate-900 underline hover:text-blue-600 flex items-center gap-1">AIMCAL 全球捲繞與塗層標準 <i data-lucide="external-link" class="w-3 h-3"></i></a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="md:col-span-4 bg-indigo-600 p-10 rounded-[3rem] text-white flex flex-col justify-center">
+                                    <h4 className="font-black text-xl mb-4 uppercase text-white">併購價值核心</h4>
+                                    <ul className="space-y-4 text-sm font-bold text-white">
+                                        <li>• 納米級精度塗佈控制與超薄基材張力技術</li>
+                                        <li>• 生產成本相較傳統工藝降低 40-60%</li>
+                                        <li>• 掌握高精度張力控制與多層共擠技術的設備商</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            {/* 4. 氫能 */}
+                            <div className="grid md:grid-cols-12 gap-12 pb-20">
+                                <div className="md:col-span-8">
+                                    <div className="flex items-center gap-3 mb-6"><div className="h-10 w-2 bg-blue-600 rounded-full"></div><h2 className="text-3xl font-black uppercase">氫能：模組化物流與航空動力</h2></div>
+                                    <p className="text-slate-600 text-lg leading-relaxed mb-8 font-medium text-left">氫能模組化膠囊技術解決了基礎設施天價成本的痛點。根據 IEA 全球氫能評論，模組化分發將是長途物流與支線航空去碳化的最經濟路徑。</p>
+                                    <div className="bg-slate-50 p-6 rounded-2xl inline-flex flex-col gap-2">
+                                        <h5 className="font-black text-blue-600 text-xs uppercase mb-1 tracking-widest">數據來源</h5>
+                                        <a href="https://www.iea.org/reports/global-hydrogen-review-2024" target="_blank" className="text-[10px] font-bold text-slate-900 underline hover:text-blue-600 flex items-center gap-1 uppercase">IEA 全球氫能報告 2024 <i data-lucide="external-link" class="w-3 h-3"></i></a>
+                                    </div>
+                                </div>
+                                <div className="md:col-span-4 bg-emerald-600 p-10 rounded-[3rem] text-white flex flex-col justify-center text-left">
+                                    <h4 className="font-black text-xl mb-4 text-white uppercase">併購價值核心</h4>
+                                    <ul className="space-y-4 text-sm font-bold text-white">
+                                        <li>• 避開高成本加氫站，利用現有物流網配送</li>
+                                        <li>• 支線航空改裝套件帶來的技術溢價</li>
+                                        <li>• 模組化儲運膠囊及輕量化動力整合技術</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            );
+
+            return (
+                <div className="min-h-screen bg-white">
+                    {/* Success Modal */}
+                    {isSubmitted && (
+                        <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-300">
+                            <div className="bg-white rounded-[2.5rem] p-10 max-w-sm w-full text-center shadow-2xl relative text-slate-900">
+                                <button onClick={() => setIsSubmitted(false)} className="absolute right-6 top-6 text-slate-400 hover:text-slate-600 transition-colors"><i data-lucide="x" class="w-6 h-6"></i></button>
+                                <div className="w-20 h-20 bg-green-50 text-green-500 rounded-full flex items-center justify-center mx-auto mb-6"><i data-lucide="check-circle-2" class="w-10 h-10"></i></div>
+                                <h3 className="text-2xl font-black mb-4">預約成功</h3>
+                                <p className="text-slate-500 font-medium mb-8 leading-relaxed">感謝您的預約。我們的戰略分析師將會盡快聯繫您。</p>
+                                <button onClick={() => setIsSubmitted(false)} className="w-full bg-slate-900 text-white py-4 rounded-2xl font-black hover:bg-blue-600 transition-all shadow-lg">回到首頁</button>
+                            </div>
+                        </div>
+                    )}
+
+                    <nav className={`fixed w-full z-50 transition-all duration-300 ${scrolled || currentPage !== 'home' ? 'bg-white shadow-xl py-4' : 'bg-transparent py-6'}`}>
+                        <div className="max-w-7xl mx-auto px-6 flex justify-between items-center">
+                            <div className="flex items-center gap-2 cursor-pointer" onClick={() => { setCurrentPage('home'); scrollToTop(); }}>
+                                <img src="COOP_blue.png" alt="COOP" className="h-12 w-auto" onError={(e) => { e.target.onerror = null; e.target.src='https://placehold.co/120x40/transparent/0052cc?text=COOP'; }} />
+                            </div>
+                            <div className={`hidden md:flex items-center gap-10 text-sm font-bold uppercase tracking-widest ${scrolled || currentPage !== 'home' ? 'text-slate-600' : 'text-white/80'}`}>
+                                <button onClick={() => { setCurrentPage('home'); scrollToTop(); }} className="hover:text-blue-600 transition-colors">關於我們</button>
+                                <button onClick={() => { setCurrentPage('home'); setTimeout(() => scrollToSection('capabilities'), 100); }} className="hover:text-blue-600 transition-colors">專業能力</button>
+                                <button onClick={() => { setCurrentPage('home'); setTimeout(() => scrollToSection('solutions'), 100); }} className="hover:text-blue-600 transition-colors">服務方案</button>
+                                <button onClick={() => { setCurrentPage('home'); setTimeout(() => scrollToSection('cases'), 100); }} className="hover:text-blue-600 transition-colors">成功案例</button>
+                                <button onClick={() => { setCurrentPage('sectors'); scrollToTop(); }} className={`hover:text-blue-600 transition-colors ${currentPage === 'sectors' ? 'text-blue-600' : ''}`}>核心領域</button>
+                                <button onClick={() => scrollToSection('contact')} className={`px-6 py-2.5 rounded-full transition-all font-black ${scrolled || currentPage !== 'home' ? 'bg-slate-900 text-white hover:bg-blue-600' : 'bg-white text-slate-900 hover:bg-blue-500 hover:text-white'}`}>聯繫我們</button>
+                            </div>
+                        </div>
+                    </nav>
+
+                    {currentPage === 'home' ? <HomePage /> : <SectorsPage />}
+
+                    <section id="contact" className="py-24 bg-white border-t border-slate-50">
+                        <div className="max-w-7xl mx-auto px-6">
+                            <div className="bg-slate-50 rounded-[4rem] overflow-hidden grid md:grid-cols-2 shadow-sm border border-slate-100">
+                                <div className="p-12 md:p-20 bg-blue-600 text-white flex flex-col justify-between text-left">
+                                    <div>
+                                        <h3 className="text-4xl font-black mb-8 leading-tight">啟動您的 <br /> 全球技術收購計劃</h3>
+                                        <p className="text-blue-100 text-lg mb-12 max-w-sm">無論您是尋求技術轉型的大型企業，還是尋求資本配置的專業投資者，COOP 則是您的首選戰略夥伴。</p>
+                                    </div>
+                                    <div className="space-y-6">
+                                        <div className="flex items-center gap-4"><div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center shadow-inner"><i data-lucide="mail" class="w-5 h-5 text-white"></i></div><span className="font-bold text-sm">ir@coop-china.com</span></div>
+                                        <div className="flex items-center gap-4"><div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center shadow-inner"><i data-lucide="map-pin" class="w-5 h-5 text-white"></i></div><span className="font-bold text-sm">香港觀塘道336號KT336, 5樓</span></div>
+                                    </div>
+                                </div>
+                                <div className="p-12 md:p-20 bg-white text-left text-slate-900">
+                                    <form className="space-y-6" onSubmit={handleFormSubmit}>
+                                        {errorStatus && <div className="bg-red-50 text-red-600 p-4 rounded-xl flex items-center gap-3 text-sm font-bold shadow-sm animate-in fade-in"><i data-lucide="alert-circle" class="w-5 h-5"></i> {errorStatus}</div>}
+                                        <div>
+                                            <label className="text-xs font-black uppercase text-slate-400 mb-2 block tracking-widest">您的姓名 / 職稱</label>
+                                            <input type="text" required value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} className="w-full bg-slate-50 border border-slate-100 rounded-2xl px-6 py-4 outline-none focus:border-blue-600 font-bold transition-all shadow-inner" />
+                                        </div>
+                                        <div>
+                                            <label className="text-xs font-black uppercase text-slate-400 mb-2 block tracking-widest">公司電子郵件</label>
+                                            <input type="email" required value={formData.email} onChange={(e) => setFormData({...formData, email: e.target.value})} className="w-full bg-slate-50 border border-slate-100 rounded-2xl px-6 py-4 outline-none focus:border-blue-600 font-bold transition-all shadow-inner" />
+                                        </div>
+                                        <div>
+                                            <label className="text-xs font-black uppercase text-slate-400 mb-2 block tracking-widest">合作需求</label>
+                                            <textarea required value={formData.requirement} onChange={(e) => setFormData({...formData, requirement: e.target.value})} className="w-full bg-slate-50 border border-slate-100 rounded-2xl px-6 py-4 outline-none focus:border-blue-600 font-bold h-32 transition-all shadow-inner" placeholder="請簡述您的收購目標或資金規模..."></textarea>
+                                        </div>
+                                        <button type="submit" disabled={isSubmitting} className="w-full bg-slate-900 text-white py-5 rounded-2xl font-black text-lg hover:bg-blue-600 transition-all flex items-center justify-center gap-3 disabled:bg-slate-400 shadow-xl shadow-slate-200">
+                                            {isSubmitting ? <><i className="w-5 h-5 animate-spin border-2 border-white/30 border-t-white rounded-full"></i> 正在安全傳輸...</> : '提交諮詢預約'}
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <footer className="bg-white border-t border-slate-100 py-12 text-left">
+                        <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-8 text-center md:text-left text-slate-900">
+                            <img src="COOP_blue.png" alt="COOP" className="h-10 w-auto opacity-90 text-left" onError={(e) => { e.target.onerror = null; e.target.src='https://placehold.co/100x30/transparent/0052cc?text=COOP'; }} />
+                            <p className="text-slate-400 text-[10px] font-black uppercase tracking-[0.2em]">© 2026 COOP (CHINA) HOLDINGS LIMITED. ALL RIGHTS RESERVED.</p>
+                            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">香港觀塘道336號KT336, 5樓</div>
+                        </div>
+                    </footer>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
